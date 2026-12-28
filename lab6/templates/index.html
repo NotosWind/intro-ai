@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Помощник по курсу «Введение в ИИ»</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+  <header>
+    <div class="column">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="" width="40" height="40">
+      <h1>Помощник по курсу «Введение в ИИ»</h1>
+      <button id="clear" class="plain" type="button" {% if not chat_history %}hidden{% endif %}>Очистить историю</button>
+    </div>
+  </header>
+
+  <main class="column">
+    <section id="empty" {% if chat_history %}hidden{% endif %}>
+      <p>Здесь пока пусто. Задайте вопрос по любой теме курса или начните с готового:</p>
+      <ul>
+        <li><button class="plain example" type="button">Чем переобучение отличается от недообучения?</button></li>
+        <li><button class="plain example" type="button">Когда смотреть на полноту, а когда на точность?</button></li>
+        <li><button class="plain example" type="button">Зачем языковой модели системный промпт?</button></li>
+      </ul>
+    </section>
+
+    {# Jinja сама экранирует текст в шаблонах .html, поэтому теги из сообщений не сработают #}
+    <div id="chat" role="log" aria-label="Переписка">
+      {% for entry in chat_history %}
+      <div class="turn user"><span class="who">Вы</span><p class="text">{{ entry.user_message }}</p></div>
+      <div class="turn assistant"><span class="who">Помощник</span><p class="text">{{ entry.llm_reply }}</p></div>
+      {% endfor %}
+    </div>
+  </main>
+
+  <footer>
+    <form id="chat-form" class="column">
+      <p id="error" role="alert" hidden></p>
+      <label class="who" for="user-input">Ваш вопрос</label>
+      <textarea id="user-input" rows="2" maxlength="{{ max_length }}" required></textarea>
+      <button id="send" type="submit">Спросить</button>
+      <p class="hint"><span class="keys">Enter отправляет, Shift+Enter переносит строку.</span> Модель может ошибаться, важное проверяйте.</p>
+    </form>
+  </footer>
+</body>
+</html>

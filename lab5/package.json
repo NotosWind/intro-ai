@@ -1,0 +1,14 @@
+{
+  "name": "intro-ai-lab5",
+  "version": "1.0.0",
+  "description": "Лабораторная 5: веб-приложение «Интеллектуальный помощник» с подключением LLM через API",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

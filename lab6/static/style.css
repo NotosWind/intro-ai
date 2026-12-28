@@ -1,0 +1,239 @@
+/* Днём страница похожа на тетрадь в клетку с красными полями, ночью на школьную доску.
+   Высота строки и почти все отступы кратны одной клетке, поэтому текст идёт по линейкам. */
+
+:root {
+  color-scheme: light dark;
+  --cell: 24px;
+  --margin: calc(var(--cell) * 6);   /* ширина полей, там подписано, кто говорит */
+
+  --paper: #ffffff;
+  --grid: #e6eef6;
+  --margin-line: #e39a97;
+  --text: #1e2a36;
+  --muted: #5a6a7a;
+  --ink: #1f4a9e;                    /* синяя ручка: всё, что пишет или нажимает студент */
+  --on-ink: #ffffff;
+  --alert: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #21332c;
+    --grid: #293d35;
+    --margin-line: #a8615f;
+    --text: #e8eee9;
+    --muted: #a5b8ae;
+    --ink: #f0d27a;                  /* жёлтый мел */
+    --on-ink: #21332c;
+    --alert: #ffb3ab;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* Без этого правила display у flex и grid перебивает атрибут hidden */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  background-color: var(--paper);
+  /* Это не заливка, а линии клетки: по одному пикселю через каждые 24 */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  /* Сдвиг на 5px вверх ставит буквы на линейку, а не между линейками */
+  background-position: center -5px;
+  font: 17px/24px "PT Sans", "Segoe UI", "Noto Sans", sans-serif;
+}
+
+button, textarea { font: inherit; color: inherit; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.column {
+  width: 100%;
+  max-width: calc(var(--cell) * 35);
+  margin: 0 auto;
+}
+
+.who { color: var(--muted); font-size: 15px; }
+
+/* Шапка */
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+
+header .column {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: calc(var(--cell) * 3);
+  padding: 12px 24px;
+}
+
+h1 { margin: 0; font-size: 20px; line-height: 24px; }
+
+#clear { margin-left: auto; flex-shrink: 0; }
+
+.plain {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.plain:hover { text-decoration-thickness: 2px; }
+
+/* Лист с перепиской */
+
+main {
+  position: relative;
+  flex: 1;
+  padding: var(--cell) var(--cell) calc(var(--cell) * 2) calc(var(--margin) + var(--cell));
+}
+
+main::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin);
+  width: 2px;
+  background: var(--margin-line);
+}
+
+#empty p { margin: 0 0 var(--cell); }
+#empty ul { margin: 0; padding: 0; list-style: none; }
+#empty li { margin-bottom: var(--cell); }
+
+.turn { position: relative; margin-bottom: var(--cell); }
+
+/* Подпись вынесена на поля, влево от красной линии */
+.turn .who {
+  position: absolute;
+  left: calc(-1 * var(--margin));
+}
+
+.text {
+  margin: 0;
+  white-space: pre-wrap;       /* переносы строк из ответа модели видны как есть */
+  overflow-wrap: anywhere;     /* длинная ссылка или код не распирают страницу */
+}
+
+.user .text { color: var(--ink); }
+
+.waiting .text { color: var(--muted); }
+
+.waiting .text::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 17px;
+  margin-left: 4px;
+  vertical-align: -3px;
+  background: var(--ink);
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting .text::after { animation: none; }
+}
+
+/* Поле ввода продолжает лист: подпись на полях, текст справа */
+
+footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper);
+  border-top: 2px solid var(--margin-line);
+}
+
+form {
+  display: grid;
+  grid-template-columns: calc(var(--margin) - var(--cell)) 1fr auto;
+  gap: 8px 12px;
+  padding: 16px 24px max(12px, env(safe-area-inset-bottom));
+}
+
+form .who { padding-top: 10px; }
+
+#error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--alert);
+}
+
+textarea {
+  min-width: 0;
+  max-height: calc(var(--cell) * 7);
+  padding: 8px 10px;             /* вместе с рамкой 12px: текст в поле встаёт под текстом переписки */
+  border: 2px solid var(--muted);
+  border-radius: 4px;
+  background: var(--paper);
+  resize: none;
+  field-sizing: content;       /* поле растёт вместе с текстом; где не поддержано, будет прокрутка */
+}
+
+textarea:focus-visible { border-color: var(--ink); outline-width: 1px; outline-offset: 0; }
+
+textarea:read-only { color: var(--muted); }
+
+#send {
+  align-self: start;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled { opacity: 0.55; cursor: default; }
+
+.hint {
+  grid-column: 2 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* На телефоне нет Shift+Enter, подсказка про клавиши там лишняя */
+@media (hover: none) {
+  .keys { display: none; }
+}
+
+/* Узкий экран: поля сжимаются до одной клетки, подписи встают над текстом */
+@media (max-width: 640px) {
+  body { background-position: left -5px; }
+
+  header .column { padding: 12px 16px; }
+  h1 { font-size: 17px; }
+  #clear { font-size: 15px; }
+
+  main { padding: var(--cell) 16px var(--cell) calc(var(--cell) + 12px); }
+  main::before { left: var(--cell); }
+  .turn .who { position: static; display: block; }
+
+  form { grid-template-columns: 1fr auto; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
+  form .who { grid-column: 1 / -1; padding-top: 0; }
+  .hint { grid-column: 1 / -1; }
+}

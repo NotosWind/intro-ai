@@ -1,0 +1,336 @@
+/* Днём страница похожа на тетрадь: синяя ручка, поля с красной чертой, замечания красным.
+   В тёмной теме она превращается в школьную доску с мелом. */
+:root {
+  color-scheme: light dark;
+
+  --paper: #fafbfc;
+  --field: #ffffff;
+  --text: #1c2127;
+  --muted: #56606b;
+  --ink: #23418f;
+  --on-ink: #ffffff;
+  --margin-line: #dc8f88;
+  --border: #828c97;
+  --red: #a8231b;
+  --quiet: #e9edf2;
+
+  --margin-width: 15rem;
+  --gap: 1.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1e2a26;
+    --field: #17211e;
+    --text: #e8eee9;
+    --muted: #a9b8b0;
+    --ink: #f0dc9a;
+    --on-ink: #1e2a26;
+    --margin-line: #5f756b;
+    --border: #7f948a;
+    --red: #ffb4a8;
+    --quiet: #2b3a35;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Иначе display у классов ниже перебил бы атрибут hidden */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font: 1.0625rem/1.55 "PT Sans", "Segoe UI", system-ui, sans-serif;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+button,
+textarea,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  max-width: 62rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 4.5rem;
+  padding: 0.75rem 0;
+}
+
+h1 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.quiet-button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.quiet-button:hover:enabled {
+  background: var(--quiet);
+}
+
+/* ---------- Переписка ---------- */
+
+.chat {
+  padding-bottom: 1rem;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 1rem 0;
+  scroll-margin-top: 0.5rem;
+}
+
+.question {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+/* Сохраняем переносы строк и не даём длинной ссылке растянуть страницу */
+.question,
+.answer-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  max-width: 42rem;
+}
+
+.answer > * + * {
+  margin-top: 0.625rem;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.notice,
+.error {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--red);
+  overflow-wrap: anywhere;
+}
+
+.error,
+.form-error {
+  color: var(--red);
+}
+
+.examples {
+  padding: 0;
+  list-style: none;
+}
+
+.example {
+  min-height: 2.75rem;
+  padding: 0.375rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.example:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Поле вопроса и настройки ---------- */
+
+.composer {
+  position: sticky;
+  bottom: 0;
+  padding: 0.75rem 0 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--paper);
+}
+
+.row-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+
+textarea,
+input[type="number"] {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--field);
+}
+
+textarea {
+  display: block;
+  max-height: 35vh;
+  resize: vertical;
+  /* Поле растёт вместе с текстом. Где свойство не поддерживается, остаётся прокрутка. */
+  field-sizing: content;
+  min-height: 4.5rem;
+}
+
+[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.form-error:not(:empty) {
+  margin-top: 0.375rem;
+}
+
+.send-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.625rem;
+}
+
+.send-button {
+  min-width: 8.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.send-button:hover:enabled {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+button:disabled {
+  background: var(--quiet);
+  color: var(--muted);
+  cursor: default;
+}
+
+.settings {
+  margin-top: 0.375rem;
+}
+
+summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.settings-fields {
+  display: grid;
+  gap: 0.75rem 2rem;
+  padding-top: 0.25rem;
+}
+
+.settings-fields label {
+  display: block;
+}
+
+input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+input[type="number"] {
+  height: 2.75rem;
+}
+
+/* На телефоне нет Shift+Enter, поэтому подсказка про клавиши там лишняя */
+@media (hover: none) {
+  .keyboard-hint {
+    display: none;
+  }
+}
+
+/* На широком экране вопросы стоят на полях, ответы справа от черты */
+@media (min-width: 48rem) {
+  .page {
+    position: relative;
+    padding: 0 1.5rem;
+  }
+
+  .page::before {
+    content: "";
+    position: absolute;
+    top: 4.5rem;
+    bottom: 0;
+    left: calc(1.5rem + var(--margin-width) + var(--gap) / 2);
+    width: 2px;
+    background: var(--margin-line);
+  }
+
+  .entry,
+  .row {
+    display: grid;
+    grid-template-columns: var(--margin-width) minmax(0, 1fr);
+    column-gap: var(--gap);
+  }
+
+  .row-label {
+    margin-top: 0.5rem;
+  }
+
+  .settings {
+    margin-left: calc(var(--margin-width) + var(--gap));
+  }
+
+  .settings-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* На низком экране закреплённая форма заняла бы всё место */
+@media (max-height: 34rem) {
+  .composer {
+    position: static;
+  }
+}

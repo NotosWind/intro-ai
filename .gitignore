@@ -1,0 +1,14 @@
+# Ключи и токены
+.env
+
+# Переписка из лабораторной 6
+*.db
+
+# Окружения и служебные файлы
+venv/
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
